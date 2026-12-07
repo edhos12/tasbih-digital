@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Tasbih Digital</title>
+<script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      if (params.get("hatch_target") === "tv") root.dataset.hatchTarget = "tv";
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f3ede0;
+    --bg2:#e9dfc9;
+    --card:#fffdf7;
+    --card2:#ffffff;
+    --ink:#1a2e26;
+    --muted:#6b7a72;
+    --accent:#136653;
+    --accent-ink:#ffffff;
+    --gold:#b78f2e;
+    --gold-soft:#f3e5b8;
+    --line:#e2d9c3;
+    --shadow:0 10px 30px rgba(28,45,36,.12);
+    --header-ink:#1a2e26;
+    --header-muted:#5d6f66;
+    --soft:#f1e9d4;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f211b;
+      --bg2:#132a22;
+      --card:#162e26;
+      --card2:#1a352b;
+      --ink:#f0e9d6;
+      --muted:#a9b8ad;
+      --line:#2a4639;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --header-ink:#f0e9d6;
+      --header-muted:#b9c8bd;
+      --soft:#223e33;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    transition: background .45s ease, color .3s ease;
+    min-height:100vh;
+  }
+  body.theme-1{ --bg:#0f3d2e; --bg2:#14503c; --card:#fffdf4; --ink:#17382c; --accent:#0f513f; --header-ink:#fff6cf; --header-muted:#d6e6da; }
+  body.theme-2{ --bg:#f6e8c9; --bg2:#eed9a8; --card:#fffaf0; --ink:#3d2f12; --accent:#8a6d1b; --header-ink:#3d2f12; --header-muted:#6b5a2e; }
+  body.theme-3{ --bg:#12212e; --bg2:#1b3448; --card:#f4f7f9; --ink:#162a3a; --accent:#1e4a66; --header-ink:#eef6fb; --header-muted:#b9cddc; }
+  body.theme-4{ --bg:#fdf0e6; --bg2:#f8dcc3; --card:#fffaf6; --ink:#4a2412; --accent:#9a4a1f; --header-ink:#4a2412; --header-muted:#7a5540; }
+  body.theme-5{ --bg:#eef3ec; --bg2:#d9e6d5; --card:#ffffff; --ink:#23381f; --accent:#3a6b2f; --header-ink:#23381f; --header-muted:#5a6f57; }
+  @media (prefers-color-scheme: dark){
+    body.theme-1,body.theme-2,body.theme-3,body.theme-4,body.theme-5{ --card:#172e26; --card2:#1c362c; --ink:#f0e9d6; }
+    body.theme-2{ --card:#2a2416; --ink:#f6ecd0 }
+    body.theme-3{ --card:#162a3a; --ink:#e8f0f5 }
+    body.theme-4{ --card:#332018; --ink:#fdeee2 }
+    body.theme-5{ --card:#1e2e1c; --ink:#eaf3e6 }
+  }
+
+  button, [role="button"]{min-height:44px; min-width:44px}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 18px 36px}
+  .top{text-align:center;padding:10px 6px 4px}
+  .top h1{font-size:32px;line-height:1.05;margin:6px 0 6px;letter-spacing:-.02em;font-weight:800;color:var(--header-ink)}
+  .top p{margin:0;color:var(--header-muted);font-size:15px;line-height:1.5}
+  .bismillah{font-family:"Traditional Arabic","Amiri",serif;font-size:22px;color:#d9b84a;margin-top:8px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px}
+  .busyro{margin-top:18px;text-align:center}
+  .busyro-label{display:inline-flex;align-items:center;gap:8px;background:var(--gold-soft);color:#6b5310;border:1px solid #e6d48a;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  @media (prefers-color-scheme: dark){ .busyro-label{background:#3a3212;color:#f0d67a;border-color:#5a4d1a} }
+  .arabic{font-family:"Traditional Arabic","Amiri","Scheherazade New",serif;direction:rtl;font-size:28px;line-height:2.05;margin:18px 0 12px;font-weight:600}
+  .latin{font-size:15.5px;line-height:1.75;font-style:italic;color:var(--ink);margin:0}
+  .arti{font-size:14px;line-height:1.7;color:var(--muted);margin:14px 0 0;text-align:left;background:var(--soft);border-radius:12px;padding:12px 14px}
+  .arti b{color:var(--ink)}
+  .busyro-daily{margin-top:18px;border-top:1.5px dashed var(--line);padding-top:18px;text-align:center}
+  .busyro-daily-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;text-align:left}
+  .busyro-daily-head strong{font-size:16px}
+  .busyro-daily-head span{font-size:12.5px;color:var(--muted);font-weight:600}
+  .busyro-badge{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:999px}
+  .busyro-daily-desc{font-size:14px;line-height:1.6;color:var(--muted);text-align:left;margin:8px 0 0}
+  .busyro-daily-desc b{color:var(--ink)}
+  .busyro-count-num{font-size:52px;font-weight:900;line-height:1;margin:14px 0 2px}
+  .busyro-count-num small{font-size:20px;color:var(--muted);font-weight:700}
+  .busyro-status{font-size:14px;font-weight:700;color:var(--accent);min-height:20px;margin-top:8px}
+  .busyro-status.done{color:var(--gold)}
+  .busyro-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+  @media(min-width:520px){ .busyro-actions{grid-template-columns:1.6fr 1fr} }
+  .chip-state{display:block;font-size:11px;font-weight:700;opacity:.85;margin-top:2px}
+
+  .dzikir-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0 6px}
+  .chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer}
+  .chip.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .chip small{display:block;font-weight:400;font-size:16px;line-height:1.1}
+
+  .counter-card{margin-top:14px;text-align:center;padding:26px 18px 20px}
+  .current-dzikir{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:800}
+  .current-arabic{font-family:"Traditional Arabic",serif;font-size:30px;margin:4px 0 2px}
+  .current-latin{font-size:20px;font-weight:700;margin:0}
+
+  .big-btn{
+    width:232px;height:232px;max-width:72vw;max-height:72vw;aspect-ratio:1;
+    border-radius:50%;border:8px solid var(--gold-soft);
+    background: radial-gradient(circle at 35% 30%, #1a8a6e, var(--accent) 62%, #0b3d2e);
+    color:white;margin:20px auto 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:0 16px 32px rgba(15,81,63,.35), inset 0 2px 0 rgba(255,255,255,.25);
+    -webkit-tap-highlight-color:transparent; user-select:none; touch-action:manipulation;
+  }
+  .big-btn:active{transform:scale(.97)}
+  .count{font-size:68px;line-height:1;font-weight:900;letter-spacing:-.03em}
+  .tap-hint{font-size:13px;opacity:.9;margin-top:6px;font-weight:600}
+  .meta{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin-top:10px}
+  .meta b{color:var(--ink);font-size:15px}
+  .progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:16px 4px 6px}
+  .bar{height:100%;background:var(--gold);width:0%;transition:width .25s ease;border-radius:999px}
+  .target-row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px}
+  .target-row select{height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-weight:700}
+
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  @media(min-width:560px){ .actions{grid-template-columns:1fr 1fr 1fr 1fr} }
+  .btn{border-radius:14px;padding:13px 12px;font-weight:800;font-size:14.5px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+  .btn.primary{background:var(--accent);color:white;border-color:var(--accent)}
+  .btn.gold{background:var(--gold);color:white;border-color:var(--gold)}
+  .btn:active{transform:scale(.98)}
+  .toast{min-height:22px;text-align:center;font-size:14px;font-weight:700;color:var(--accent);margin-top:12px}
+  .note{font-size:13px;line-height:1.6;color:var(--header-muted);text-align:center;margin:16px 6px 0}
+  .note b{color:var(--header-ink)}
+  .download-box{margin-top:16px;text-align:center}
+  .download-box p{font-size:13.5px;color:var(--muted);line-height:1.6;margin:8px 0 0}
+
+  /* Widget */
+  .widget{display:none}
+  html[data-hatch-view="widget"] .app{display:none}
+  html[data-hatch-view="widget"] .widget{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;height:100vh;height:100dvh}
+  .widget .w-count{font-size:42px;font-weight:900;line-height:1}
+  .widget .w-label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:800}
+  .widget .w-arabic{font-family:serif;font-size:20px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="app wrap">
+  <header class="top">
+    <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <h1>Tasbih Digital</h1>
+    <p>Ketuk lingkaran besar untuk berdzikir.<br>Tenang, sederhana, dan bisa dipakai offline.</p>
+  </header>
+
+  <!-- Sholawat Busyro -->
+  <section class="card busyro" aria-labelledby="busyro-title">
+    <span class="busyro-label" id="busyro-title">✦ Sholawat Busyro</span>
+    <p class="arabic" lang="ar" dir="rtl">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ صَاحِبِ الْبُشْرَى صَلَاةً تُبَشِّرُنَا بِهَا وَأَهْلَنَا وَأَوْلَادَنَا وَجَمِيعَ مَشَايِخِنَا وَمُعَلِّمِينَا وَطَلَبَتِنَا وَطَالِبَاتِنَا مِنْ يَوْمِنَا هَذَا إِلَى يَوْمِ الْآخِرَةِ</p>
+    <p class="latin">Allāhumma ṣalli wa sallim ‘alā sayyidinā Muḥammadin ṣāḥibil busyrā, ṣalātan tubasysyirunā bihā wa ahlanā wa awlādanā wa jamī‘a masyāyikhinā wa mu‘allimīnā wa tholabatanaa wa tholibatinaa min yauminaa hadzaa ilaa yaumil akhiroh.</p>
+    <p class="arti"><b>Artinya:</b> “Ya Allah, limpahkanlah shalawat dan salam kepada junjungan kami Nabi Muhammad, sang pembawa kabar gembira, dengan shalawat yang dengannya Engkau memberi kabar gembira kepada kami, keluarga kami, anak-anak kami, seluruh guru kami, para pengajar kami, murid-murid kami laki-laki dan perempuan, sejak hari ini hingga hari akhir.”</p>
+
+    <div class="busyro-daily" aria-label="Target harian Sholawat Busyro">
+      <div class="busyro-daily-head">
+        <strong>Target Harian Busyro</strong>
+        <span class="busyro-badge">Wajib 41× / hari</span>
+      </div>
+      <p class="busyro-daily-desc">Harus menyelesaikan <b>Sholawat Busyro 41× setiap hari</b>. <span id="busyroDate"></span> Ketuk tombol di bawah setiap selesai membaca 1× sholawat di atas.</p>
+      <div class="busyro-count-num"><span id="busyroCount">0</span><small> / 41×</small></div>
+      <div class="progress" aria-hidden="true"><div class="bar" id="busyroBar"></div></div>
+      <div class="busyro-status" id="busyroStatus">Belum selesai — sisa 41× lagi hari ini</div>
+      <div class="busyro-actions">
+        <button class="btn primary" id="busyroTapBtn">✓ Sudah Baca 1× — Tambah</button>
+        <button class="btn" id="busyroResetBtn">↺ Reset Busyro</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pilihan Dzikir -->
+  <div class="dzikir-row" id="dzikirRow" role="group" aria-label="Pilih dzikir"></div>
+
+  <!-- Counter -->
+  <section class="card counter-card">
+    <div class="current-dzikir">Dzikir saat ini</div>
+    <div class="current-arabic" id="curArabic">سُبْحَانَ الله</div>
+    <p class="current-latin" id="curLatin">Subhanallah</p>
+
+    <button class="big-btn" id="tapBtn" aria-label="Ketuk untuk menambah hitungan">
+      <span class="count" id="countEl">0</span>
+      <span class="tap-hint">KETUK DI SINI • +1</span>
+    </button>
+
+    <div class="meta">
+      <span>Putaran: <b id="cycleEl">0</b></span>
+      <span>Total: <b id="totalEl">0</b></span>
+      <span>Target: <b id="targetLabel">33×</b></span>
+    </div>
+
+    <div class="progress" id="progressWrap" aria-hidden="true"><div class="bar" id="barEl"></div></div>
+
+    <div class="target-row">
+      <label for="targetSel">Target per putaran</label>
+      <select id="targetSel">
+        <option value="33" selected>33×</option>
+        <option value="41">41×</option>
+        <option value="99">99×</option>
+        <option value="100">100×</option>
+        <option value="500">500×</option>
+        <option value="1000">1000×</option>
+        <option value="0">Tanpa batas ∞</option>
+      </select>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="actions">
+      <button class="btn primary" id="plusBtn">＋ Tambah +1</button>
+      <button class="btn" id="resetBtn">↺ Reset</button>
+      <button class="btn" id="colorBtn">🎨 Ganti Warna</button>
+      <button class="btn gold" id="downloadBtn">⬇ Unduh HTML</button>
+    </div>
+
+    <div class="download-box">
+      <p>Tombol <b>Unduh HTML</b> akan menyimpan file <b>tasbih-digital.html</b> ke perangkatmu. File itu mandiri — bisa dibuka langsung di browser tanpa internet, dan bisa dibagikan / dimasukkan ke ZIP.</p>
+    </div>
+  </section>
+
+  <p class="note">Tema latar saat ini: <b id="themeName">Zamrud</b> • Ketuk “Ganti Warna” untuk berganti suasana.<br>Setiap dzikir punya hitungan sendiri — pindah dzikir mulai dari hitungannya sendiri, kembali lagi hitungan lama tersimpan.<br>Hitungan tersimpan otomatis di perangkat ini — tutup lalu buka lagi, hitungan tetap ada. Busyro 41× reset otomatis setiap hari baru.</p>
+</div>
+
+<!-- Widget view -->
+<section class="widget" aria-label="Tasbih widget">
+  <div class="w-label">Tasbih Digital</div>
+  <div class="w-arabic">سُبْحَانَ الله</div>
+  <div class="w-count" id="wCount">0</div>
+  <div style="font-size:13px;color:var(--muted)">Ketuk di aplikasi untuk berdzikir</div>
+</section>
+
+<script>
+  var dzikirs = [
+    {latin:"Subhanallah", arabic:"سُبْحَانَ الله"},
+    {latin:"Alhamdulillah", arabic:"الْحَمْدُ لِلَّه"},
+    {latin:"Allahu Akbar", arabic:"اللهُ أَكْبَر"},
+    {latin:"La ilaha illallah", arabic:"لَا إِلَٰهَ إِلَّا الله"},
+    {latin:"Astaghfirullah", arabic:"أَسْتَغْفِرُ الله"},
+    {latin:"Allahumma shalli 'ala Muhammad", arabic:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّد"}
+  ];
+  var themes = [
+    {name:"Zamrud", cls:"theme-1"},
+    {name:"Sahara Emas", cls:"theme-2"},
+    {name:"Malam Biru", cls:"theme-3"},
+    {name:"Senja Hangat", cls:"theme-4"},
+    {name:"Daun Segar", cls:"theme-5"},
+    {name:"Ikuti Sistem", cls:""}
+  ];
+
+  var count = 0, total = 0, cycles = 0, target = 33, themeIdx = 0, dzikirIdx = 0;
+  // Hitungan terpisah untuk setiap dzikir — tersimpan selama halaman terbuka
+  var states = dzikirs.map(function(){ return {count:0, total:0, cycles:0}; });
+  function saveCurrentState(){
+    states[dzikirIdx] = {count:count, total:total, cycles:cycles};
+  }
+  function loadState(i){
+    count = states[i].count; total = states[i].total; cycles = states[i].cycles;
+  }
+  // Tersimpan otomatis di perangkat (localStorage) — Busyro reset tiap hari baru
+  var LS_KEY = 'tasbih-digital-v1';
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function savePersist(){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify({states:states, dzikirIdx:dzikirIdx, target:target, themeIdx:themeIdx, busyroCount:busyroCount, busyroDate:todayStr()})); }catch(e){}
+  }
+  function loadPersist(){
+    try{
+      var raw = localStorage.getItem(LS_KEY); if(!raw) return;
+      var saved = JSON.parse(raw);
+      if(Array.isArray(saved.states) && saved.states.length === dzikirs.length) states = saved.states;
+      if(typeof saved.dzikirIdx === 'number' && saved.dzikirIdx >= 0 && saved.dzikirIdx < dzikirs.length) dzikirIdx = saved.dzikirIdx;
+      if(typeof saved.target === 'number') target = saved.target;
+      if(typeof saved.themeIdx === 'number' && saved.themeIdx >= 0 && saved.themeIdx < themes.length) themeIdx = saved.themeIdx;
+      // Busyro: hanya dipakai kalau tanggalnya masih hari ini, kalau tidak reset ke 0
+      busyroCount = (saved.busyroDate === todayStr() && typeof saved.busyroCount === 'number') ? saved.busyroCount : 0;
+    }catch(e){}
+  }
+  // Sholawat Busyro harian
+  var busyroCount = 0, busyroTarget = 41;
+  loadPersist();
+  loadState(dzikirIdx);
+
+  var countEl = document.getElementById('countEl');
+  var totalEl = document.getElementById('totalEl');
+  var cycleEl = document.getElementById('cycleEl');
+  var barEl = document.getElementById('barEl');
+  var progressWrap = document.getElementById('progressWrap');
+  var targetLabel = document.getElementById('targetLabel');
+  var toastEl = document.getElementById('toast');
+  var themeNameEl = document.getElementById('themeName');
+  var wCount = document.getElementById('wCount');
+
+  var chipStateEls = [];
+  // Render pilihan dzikir
+  var row = document.getElementById('dzikirRow');
+  dzikirs.forEach(function(d, i){
+    var b = document.createElement('button');
+    b.className = 'chip' + (i===dzikirIdx ? ' active' : '');
+    b.innerHTML = '<small>'+d.arabic+'</small>'+d.latin+'<span class="chip-state">Putaran 0 • Total 0</span>';
+    chipStateEls.push(b.querySelector('.chip-state'));
+    b.addEventListener('click', function(){
+      if(dzikirIdx === i) return;
+      saveCurrentState();
+      dzikirIdx = i;
+      loadState(i);
+      document.querySelectorAll('.chip').forEach(function(c,idx){ c.classList.toggle('active', idx===i); });
+      document.getElementById('curArabic').textContent = d.arabic;
+      document.getElementById('curLatin').textContent = d.latin;
+      render();
+      showToast('Dzikir: ' + d.latin + ' — Putaran ' + cycles + ', Total ' + total);
+    });
+    row.appendChild(b);
+  });
+
+  function showToast(msg){
+    toastEl.textContent = msg || '';
+    if(msg){ setTimeout(function(){ if(toastEl.textContent===msg) toastEl.textContent=''; }, 2600); }
+  }
+  function render(){
+    saveCurrentState();
+    savePersist();
+    countEl.textContent = count;
+    totalEl.textContent = total;
+    cycleEl.textContent = cycles;
+    chipStateEls.forEach(function(el, idx){
+      if(el) el.textContent = 'Putaran ' + states[idx].cycles + ' • Total ' + states[idx].total;
+    });
+    if(target === 0){
+      targetLabel.textContent = 'Tanpa batas ∞';
+      barEl.style.width = '0%';
+      if(progressWrap) progressWrap.style.display = 'none';
+    } else {
+      targetLabel.textContent = target + '×';
+      barEl.style.width = Math.min(100, (count/target)*100) + '%';
+      if(progressWrap) progressWrap.style.display = '';
+    }
+    if(wCount) wCount.textContent = count;
+  }
+  function vibrate(ms){ if(navigator.vibrate) try{ navigator.vibrate(ms); }catch(e){} }
+
+  function increment(){
+    count++; total++;
+    vibrate(18);
+    if(target > 0 && count >= target){
+      cycles++;
+      vibrate([60,40,60]);
+      showToast('Alhamdulillah, 1 putaran selesai ('+target+'×) — putaran ke-'+cycles);
+      count = 0;
+    }
+    render();
+  }
+
+  document.getElementById('tapBtn').addEventListener('click', increment);
+  document.getElementById('plusBtn').addEventListener('click', increment);
+
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    count = 0; total = 0; cycles = 0;
+    states[dzikirIdx] = {count:0, total:0, cycles:0};
+    render();
+    showToast('Hitungan ' + dzikirs[dzikirIdx].latin + ' direset ke 0');
+    vibrate(30);
+  });
+
+  document.getElementById('targetSel').addEventListener('change', function(e){
+    var v = parseInt(e.target.value,10);
+    target = isNaN(v) ? 33 : v;
+    if(target > 0 && count >= target) count = 0;
+    render();
+    showToast(target === 0 ? 'Target: Tanpa batas — hitungan tidak akan berhenti / reset otomatis' : 'Target diubah ke ' + target + '× per putaran');
+  });
+
+  document.getElementById('colorBtn').addEventListener('click', function(){
+    themeIdx = (themeIdx + 1) % themes.length;
+    document.body.className = themes[themeIdx].cls;
+    themeNameEl.textContent = themes[themeIdx].name;
+    showToast('Warna latar: ' + themes[themeIdx].name);
+  });
+  // set tema awal (dari yang tersimpan, kalau ada)
+  document.body.className = themes[themeIdx].cls;
+  themeNameEl.textContent = themes[themeIdx].name;
+  var targetSelEl = document.getElementById('targetSel');
+  if(targetSelEl) targetSelEl.value = String(target);
+  document.getElementById('curArabic').textContent = dzikirs[dzikirIdx].arabic;
+  document.getElementById('curLatin').textContent = dzikirs[dzikirIdx].latin;
+
+  // --- Sholawat Busyro 41x setiap hari ---
+  var busyroCountEl = document.getElementById('busyroCount');
+  var busyroBarEl = document.getElementById('busyroBar');
+  var busyroStatusEl = document.getElementById('busyroStatus');
+  var busyroDateEl = document.getElementById('busyroDate');
+  if(busyroDateEl){
+    try{ busyroDateEl.textContent = 'Hari ini: ' + new Date().toLocaleDateString('id-ID',{weekday:'long', day:'numeric', month:'long', year:'numeric'}) + '.'; }catch(e){}
+  }
+  function renderBusyro(){
+    savePersist();
+    if(busyroCountEl) busyroCountEl.textContent = busyroCount;
+    if(busyroBarEl) busyroBarEl.style.width = Math.min(100, (busyroCount/busyroTarget)*100) + '%';
+    if(busyroStatusEl){
+      if(busyroCount >= busyroTarget){
+        busyroStatusEl.textContent = '✓ Alhamdulillah, target Busyro hari ini selesai — 41× tuntas!';
+        busyroStatusEl.classList.add('done');
+      } else {
+        busyroStatusEl.textContent = 'Belum selesai — sisa ' + (busyroTarget - busyroCount) + '× lagi hari ini';
+        busyroStatusEl.classList.remove('done');
+      }
+    }
+  }
+  var busyroTapBtn = document.getElementById('busyroTapBtn');
+  if(busyroTapBtn) busyroTapBtn.addEventListener('click', function(){
+    busyroCount++;
+    vibrate(18);
+    if(busyroCount === busyroTarget){
+      vibrate([60,40,60,40,60]);
+      showToast('Alhamdulillah! Sholawat Busyro 41× selesai hari ini ✓');
+    } else if(busyroCount > busyroTarget){
+      showToast('Busyro: ' + busyroCount + '× — sudah melewati target 41× hari ini');
+    } else {
+      showToast('Sholawat Busyro: ' + busyroCount + ' / 41×');
+    }
+    renderBusyro();
+  });
+  var busyroResetBtn = document.getElementById('busyroResetBtn');
+  if(busyroResetBtn) busyroResetBtn.addEventListener('click', function(){
+    busyroCount = 0;
+    renderBusyro();
+    showToast('Hitungan Busyro hari ini direset ke 0');
+    vibrate(30);
+  });
+  renderBusyro();
+
+  document.getElementById('downloadBtn').addEventListener('click', function(){
+    // Buat salinan HTML mandiri dari halaman ini
+    var clone = document.documentElement.cloneNode(true);
+    // reset tampilan hitungan di file unduhan
+    var c = clone.querySelector('#countEl'); if(c) c.textContent = '0';
+    var bc = clone.querySelector('#busyroCount'); if(bc) bc.textContent = '0';
+    var bb = clone.querySelector('#busyroBar'); if(bb) bb.style.width = '0%';
+    var html = '<!doctype html>\n' + clone.outerHTML;
+    var blob = new Blob([html], {type:'text/html;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'tasbih-digital.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1200);
+    showToast('File tasbih-digital.html diunduh ✓');
+  });
+
+  // Keyboard: spasi / enter untuk tambah (saat tidak sedang di tombol/select)
+  document.addEventListener('keydown', function(e){
+    if(e.code === 'Space' && !/BUTTON|SELECT|INPUT/.test(document.activeElement.tagName)){
+      e.preventDefault(); increment();
+    }
+  });
+
+  render();
+</script>
+</body>
+</html>
